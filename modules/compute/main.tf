@@ -40,7 +40,7 @@ locals {
     { name = "ENVIRONMENT", value = "prod" },
     { name = "STORE_BACKEND", value = "azure" },
     { name = "STORAGE_ACCOUNT_URL", value = var.storage_account_url },
-    { name = "AZURE_CLIENT_ID", value = var.api_identity_client_id },
+    { name = "APP_VERSION", value = var.app_version },
     { name = "LOG_LEVEL", value = "INFO" },
   ]
 }
@@ -89,14 +89,17 @@ resource "azurerm_container_app" "api" {
           value = env.value.value
         }
       }
+
+      env {
+        name  = "AZURE_CLIENT_ID"
+        value = var.api_identity_client_id
+      }
     }
   }
 
-  lifecycle {
-    # L'image est poussee par la CI apres le apply : on ne veut pas que
-    # Terraform la ramene a la valeur du tfvars a chaque plan.
-    ignore_changes = [template[0].container[0].image]
-  }
+  # Pas d'ignore_changes sur l'image : le deploiement est pilote par Terraform
+  # (le pipeline ne pousse pas d'image), donc l'image du tfvars doit creer une
+  # nouvelle revision. L'ignorer laissait l'app sur l'image d'amorcage.
 }
 
 # Job d'agregation. Declenchement planifie toutes les deux minutes : aucun
@@ -156,7 +159,5 @@ resource "azurerm_container_app_job" "worker" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [template[0].container[0].image]
-  }
+  # Meme raison que pour l'app : l'image vient du tfvars, pas d'un pipeline.
 }

@@ -6,3 +6,5 @@ crash.log
 backend.hcl
 *.tfvars.json
 prod.tfvars
+tfplan
+*.tfplan

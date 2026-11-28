@@ -48,16 +48,32 @@ resource "azurerm_storage_account" "this" {
 }
 
 # --- Blobs : logos uploades et exports PNG/SVG ------------------------------
-resource "azurerm_storage_container" "logos" {
-  name                  = "logos"
-  storage_account_name  = azurerm_storage_account.this.name
-  container_access_type = "private"
+# Meme raison que pour les tables : le pare-feu du compte refuse le plan de
+# donnees depuis l'exterieur (seul snet-apps est autorise), donc un
+# azurerm_storage_container echoue en 403 AuthorizationFailure a l'apply. ARM,
+# lui, reste joignable : les conteneurs passent par le plan de controle.
+resource "azapi_resource" "container_logos" {
+  type                      = "Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01"
+  name                      = "logos"
+  parent_id                 = "${azurerm_storage_account.this.id}/blobServices/default"
+  schema_validation_enabled = false
+  body = {
+    properties = {
+      publicAccess = "None"
+    }
+  }
 }
 
-resource "azurerm_storage_container" "exports" {
-  name                  = "exports"
-  storage_account_name  = azurerm_storage_account.this.name
-  container_access_type = "private"
+resource "azapi_resource" "container_exports" {
+  type                      = "Microsoft.Storage/storageAccounts/blobServices/containers@2023-05-01"
+  name                      = "exports"
+  parent_id                 = "${azurerm_storage_account.this.id}/blobServices/default"
+  schema_validation_enabled = false
+  body = {
+    properties = {
+      publicAccess = "None"
+    }
+  }
 }
 
 resource "azurerm_storage_management_policy" "this" {

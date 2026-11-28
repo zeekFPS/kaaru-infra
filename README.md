@@ -32,28 +32,38 @@ git clone https://github.com/zeekFPS/kaaru-infra && cd kaaru-infra
 # 1. Etat distant (une seule etape manuelle : l'etat doit exister avant le code)
 ./scripts/bootstrap-state.sh
 
+# 1bis. Role data-plane sur le compte d'etat : Owner ne le donne pas
+az role assignment create \
+  --assignee-object-id "$(az ad signed-in-user show --query id -o tsv)" \
+  --assignee-principal-type User --role "Storage Blob Data Contributor" \
+  --scope "$(az storage account list -g rg-kaaru-tfstate --query '[0].id' -o tsv)"
+
 # 2. Configuration
 cd envs/prod
 cp prod.tfvars.example prod.tfvars   # renseigner alert_email et unique_suffix
 
-# 3. Provisionnement
-terraform init -backend-config=backend.hcl
+# 3. Provisionnement (53 ressources, ~4 min)
+terraform init -reconfigure -backend-config=backend.hcl
 terraform apply -var-file=prod.tfvars
 
-# 4. Image applicative
+# 4. Image applicative. ACR Tasks est refuse sur Azure for Students
+#    (TasksOperationsNotAllowed), donc on construit hors Azure et on pousse.
 cd ../../../kaaru-api
-az acr build --registry "$(terraform -chdir=../kaaru-infra/envs/prod output -raw acr_name)" \
-             --image kaaru-api:1.0.0 .
+ACR="$(terraform -chdir=../kaaru-infra/envs/prod output -raw acr_name)"
+TOKEN=$(az acr login -n "$ACR" --expose-token --query accessToken -o tsv)
+docker login "$ACR.azurecr.io" -u 00000000-0000-0000-0000-000000000000 -p "$TOKEN"
+docker build --platform linux/amd64 -t "$ACR.azurecr.io/kaaru-api:1.0.2" .
+docker push "$ACR.azurecr.io/kaaru-api:1.0.2"
 
 # 5. Bascule sur la vraie image
 cd ../kaaru-infra/envs/prod
-# prod.tfvars : container_image = "<acr>.azurecr.io/kaaru-api:1.0.0"
+# prod.tfvars : app_version = "1.0.2" et container_image = "<acr>.azurecr.io/kaaru-api:1.0.2"
 terraform apply -var-file=prod.tfvars
 ```
 
 `PUBLIC_BASE_URL` peut rester vide : l'API déduit son adresse publique de l'hôte
-de la requête, ce qui évite un cycle Terraform (le FQDN du Container App n'existe
-qu'après sa création).
+et du schéma de la requête (`X-Forwarded-Proto`), ce qui évite un cycle Terraform
+(le FQDN du Container App n'existe qu'après sa création).
 
 ## Vérifications hors ligne
 

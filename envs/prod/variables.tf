@@ -48,6 +48,12 @@ variable "log_retention_days" {
   default     = 30
 }
 
+variable "app_version" {
+  description = "Version applicative, alignee sur le tag de l'image."
+  type        = string
+  default     = "1.0.0"
+}
+
 variable "container_image" {
   description = "Image de l'API et du worker (meme image, commande differente)."
   type        = string
