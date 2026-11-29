@@ -49,25 +49,22 @@ managées portent des droits différents, appliqués par RBAC.
 
 ### Captures de l'application
 
-![Éditeur avec aperçu en direct](captures/editeur.png)
+![Bibliothèque des liens](captures/prod-accueil.png)
 
-*L'éditeur. L'aperçu est rendu dans le navigateur, mais toute création repasse
-par le rendu serveur et son décodage de vérification.*
+*La page d'entrée servie par l'infrastructure déployée. Chaque ligne ouvre la
+fiche du lien : QR code, adresse courte, destination modifiable et scans des
+quatorze derniers jours.*
 
-![Résultat et statistiques](captures/resultat-et-stats.png)
+![Éditeur avec dégradé](captures/prod-editeur.png)
 
-*Après création : lien court, export PNG et SVG, compteurs et changement de
-destination. Le QR imprimé reste valable puisque seule la cible change.*
+*L'éditeur. L'aperçu vient de `/api/preview` : c'est le fichier exact qui sera
+téléchargé, dégradé compris. Le navigateur n'imprime plus une seconde fois ce
+que le serveur a déjà dessiné.*
 
-![Refus pour contraste insuffisant](captures/contraste-refuse.png)
+![Fiche d'un lien](captures/prod-lien.png)
 
-*Le garde-fou en action : un dégradé à 3.7:1 est refusé avant même l'appel
-serveur. Un joli QR qui ne se scanne pas est un QR inutile.*
-
-![Éditeur en production](captures/prod-editeur.png)
-
-*L'éditeur servi par l'infrastructure déployée le 28 novembre 2026, avec les
-liens de recette créés via l'API publique.*
+*La fiche : le QR imprimé reste valable puisque seule la destination change.
+Les scans sont comptés par le worker toutes les deux minutes.*
 
 
 ### Options envisagées
@@ -216,7 +213,7 @@ peuvent pas écrire l'état en même temps.
 
 | Dépôt | Pipeline | Contenu |
 | --- | --- | --- |
-| `kaaru-api` | `app-ci` | `ruff`, `pytest` (29 tests), construction de l'image, démarrage du conteneur et appel réel de `/health` et `/api/links` |
+| `kaaru-api` | `app-ci` | `ruff`, `pytest` (36 tests), construction de l'image, démarrage du conteneur et appel réel de `/health` et `/api/links` |
 | `kaaru-infra` | `infra-ci` | `terraform fmt -check`, `init -backend=false`, `terraform validate` |
 
 Le pipeline applicatif teste le QR par décodage : il installe `libzbar`, génère
@@ -227,11 +224,28 @@ si l'un ne se lit plus. C'est le test qui protège la promesse du produit.
 Students le 28 novembre 2026, état distant verrouillé dans `stkaarutff71238`.
 L'API répond publiquement sur
 `https://ca-kaaru-api.gentlebeach-22001faa.francecentral.azurecontainerapps.io`
-(`/health` renvoie 200, version 1.0.2), l'image
-`acrkaarude5b18.azurecr.io/kaaru-api:1.0.2` est tirée par identité managée, et
+(`/health` renvoie 200, version 1.1.1), l'image
+`acrkaarude5b18.azurecr.io/kaaru-api:1.1.1` est tirée par identité managée, et
 les exécutions du job `job-kaaru-stats` passent au vert toutes les deux minutes.
 Un scan réel de bout en bout a incrémenté les compteurs de la table
 `scanstats`, ce qui valide la chaîne redirection, file, worker, agrégation.
+
+**Une seule source pour le dessin du QR.** Le navigateur ne redessine pas le
+code : le formulaire envoie le style à `/api/preview` et affiche le PNG renvoyé.
+L'aperçu ne peut donc pas mentir sur le fichier exporté, dégradé compris. Le
+moteur de rendu (`app/qr_render.py`) calcule la matrice une fois, place le
+dégradé linéaire par module et laisse les trois repères des coins strictement
+carrés : ce sont eux que le décodeur cherche en premier, et les arrondir fait
+perdre des téléphones en basse lumière. La zone de silence de quatre modules est
+préservée. Sept tests vérifient que chaque forme reste décodable, et qu'un fond
+sombre avec des modules clairs est refusé plutôt que produit.
+
+**L'interface.** Une page éditoriale (papier crème, serif, vert profond) plutôt
+qu'un tableau de bord d'outil interne : la bibliothèque est le point d'entrée, un
+clic ouvre la fiche du lien, et la fiche réunit le QR, l'adresse courte, la
+destination modifiable et les scans des quatorze derniers jours. Les modules
+« arrondis » ont un rayon de 0,32 module : au-delà, ils deviennent des disques et
+la forme ne se distingue plus des points.
 
 **Pas de CD.** L'abonnement Student refuse ACR Tasks
 (`TasksOperationsNotAllowed`), donc `az acr build` est indisponible : l'image
@@ -307,9 +321,8 @@ quatrième surveille la dépense avant qu'elle ne devienne un problème.
 
 **Tableau de bord.** Un dashboard Azure Portal (`dash-kaaru`) regroupe les
 métriques du Container App et de l'espace Log Analytics, avec un résumé textuel
-des seuils. Capture dans `docs/captures/dashboard.png`.
-
-![Tableau de bord](captures/dashboard.png)
+des seuils. Il se consulte dans le portail, à la section Tableaux de bord du
+groupe de ressources `rg-kaaru-prod`.
 
 ## 8. Analyse des coûts
 
