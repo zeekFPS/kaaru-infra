@@ -64,7 +64,8 @@ que le serveur a déjà dessiné.*
 ![Fiche d'un lien](captures/prod-lien.png)
 
 *La fiche : le QR imprimé reste valable puisque seule la destination change.
-Les scans sont comptés par le worker toutes les deux minutes.*
+Les scans sont comptés par le worker toutes les deux minutes ; ici une visite,
+un scan.*
 
 
 ### Options envisagées
@@ -213,7 +214,7 @@ peuvent pas écrire l'état en même temps.
 
 | Dépôt | Pipeline | Contenu |
 | --- | --- | --- |
-| `kaaru-api` | `app-ci` | `ruff`, `pytest` (37 tests), construction de l'image, démarrage du conteneur et appel réel de `/health` et `/api/links` |
+| `kaaru-api` | `app-ci` | `ruff`, `pytest` (42 tests), construction de l'image, démarrage du conteneur et appel réel de `/health` et `/api/links` |
 | `kaaru-infra` | `infra-ci` | `terraform fmt -check`, `init -backend=false`, `terraform validate` |
 
 Le pipeline applicatif teste le QR par décodage : il installe `libzbar`, génère
@@ -228,8 +229,8 @@ autonomes dans le portail. Appliqué dans l'abonnement Azure for Students le
 28 novembre 2026, état distant verrouillé dans `stkaarutff71238`.
 L'API répond publiquement sur
 `https://ca-kaaru-api.gentlebeach-22001faa.francecentral.azurecontainerapps.io`
-(`/health` renvoie 200, version 1.1.6), l'image
-`acrkaarude5b18.azurecr.io/kaaru-api:1.1.6` est tirée par identité managée, et
+(`/health` renvoie 200, version 1.1.7), l'image
+`acrkaarude5b18.azurecr.io/kaaru-api:1.1.7` est tirée par identité managée, et
 les exécutions du job `job-kaaru-stats` passent au vert toutes les deux minutes.
 Un scan réel de bout en bout a incrémenté les compteurs de la table
 `scanstats`, ce qui valide la chaîne redirection, file, worker, agrégation.
@@ -392,7 +393,9 @@ calculatrice Azure avant tout engagement.
    voit qu'en lisant le SDK.
 3. *Une bibliothèque cliente servie mais non montée.* L'éditeur répondait 200
    avec un aperçu vide : le script `qr-code-styling` renvoyait 404 sans erreur
-   visible. Un test vérifie désormais que l'asset répond 200.
+   visible. Le moteur JavaScript a depuis été retiré : l'aperçu est le PNG du
+   serveur, donc il ne peut plus manquer. Un test vérifie que la page ne
+   réintroduit pas de rendu côté client.
 4. *Le test qui ne testait pas.* La CI a d'abord échoué sur un
    `ModuleNotFoundError` invisible en local, parce que `python -m pytest` ajoute
    le répertoire courant au chemin d'importation et `pytest` non. Corrigé par
@@ -418,6 +421,16 @@ calculatrice Azure avant tout engagement.
    requêtes en `http` et construisait donc des liens courts en `http://`, que le
    QR encodait. Uvicorn ignorait `X-Forwarded-Proto` faute de
    `--forwarded-allow-ips` : corrigé dans la commande du conteneur.
+9. *Le message qui revenait.* La production comptait 14 scans pour une seule
+   visite, tous horodatés à la même seconde. Le worker testait
+   `getattr(message, "delete")` sur un `QueueMessage`, qui n'a pas cette
+   méthode : le client de file est le seul à pouvoir supprimer, en repassant le
+   message reçu. Rien n'était donc supprimé, la visibilité expirait après 120 s
+   et le job, planifié toutes les deux minutes, recomptait le même événement à
+   chaque passage. Corrigé par un objet appelable qui encapsule le client, et
+   vérifié sur la production : un scan, une visite, compteur à 1 après six
+   exécutions du job. Un bug visible seulement parce que le produit était
+   déployé et observé, pas seulement testé.
 
 **Améliorations prioritaires.** Points de terminaison privés et zone DNS
 associée ; jeton d'administration sur les routes d'écriture ; limitation de
