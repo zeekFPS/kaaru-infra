@@ -220,8 +220,12 @@ Le pipeline applicatif teste le QR par décodage : il installe `libzbar`, génè
 des codes dans chaque forme de module, les décode à taille de capture et échoue
 si l'un ne se lit plus. C'est le test qui protège la promesse du produit.
 
-**Déploiement effectué.** 53 ressources appliquées dans l'abonnement Azure for
-Students le 28 novembre 2026, état distant verrouillé dans `stkaarutff71238`.
+**Déploiement effectué.** Le state Terraform compte 54 objets
+(`terraform state list`), dont 19 ressources visibles dans le groupe
+`rg-kaaru-prod` : le reste est fait d'affectations de rôle, de paramètres de
+diagnostic et de règles rattachées, qui n'apparaissent pas comme ressources
+autonomes dans le portail. Appliqué dans l'abonnement Azure for Students le
+28 novembre 2026, état distant verrouillé dans `stkaarutff71238`.
 L'API répond publiquement sur
 `https://ca-kaaru-api.gentlebeach-22001faa.francecentral.azurecontainerapps.io`
 (`/health` renvoie 200, version 1.1.6), l'image
