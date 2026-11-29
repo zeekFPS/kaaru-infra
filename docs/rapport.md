@@ -300,6 +300,13 @@ protection et journalisation d'audit : il est prêt à recevoir un secret futur,
 et son accès est déjà restreint au sous-réseau applicatif. C'est un choix
 explicite, pas un oubli : un coffre vide est préférable à un secret inutile.
 
+**Historique Git.** Une recherche des motifs usuels (`AccountKey=`, jetons
+`SharedAccessSignature`, clés privées, jetons de plateforme) sur toutes les
+révisions des deux dépôts ne renvoie rien. Une chaîne de connexion de
+l'émulateur Azurite, qui ne contient que la clé publique de développement
+publiée par Microsoft, figurait dans d'anciens commits de `kaaru-api` : elle a
+été purgée de l'historique plutôt que laissée avec une explication.
+
 **Tags et stratégie.** Chaque ressource porte `owner`, `project` et
 `environment`, plus `course` et `managed_by`. Une définition de stratégie
 personnalisée (`deny`) refuse la création de toute ressource du groupe qui ne
