@@ -440,10 +440,13 @@ plateforme.
 
 ## 10. Annexes
 
-**Dépôts**
+**En un coup d'œil**
 
-- Application : https://github.com/zeekFPS/kaaru-api
+- Application déployée : https://ca-kaaru-api.gentlebeach-22001faa.francecentral.azurecontainerapps.io
+- Code : https://github.com/zeekFPS/kaaru-api
 - Infrastructure : https://github.com/zeekFPS/kaaru-infra
+- Rapport en ligne : https://github.com/zeekFPS/kaaru-infra/blob/main/docs/rapport.md
+  (version PDF : `docs/rapport.pdf` du même dépôt)
 
 **Déployer depuis zéro**
 
@@ -458,7 +461,7 @@ az role assignment create \
   --scope "$(az storage account list -g rg-kaaru-tfstate --query '[0].id' -o tsv)"
 cd envs/prod
 terraform init -reconfigure -backend-config=backend.hcl
-terraform apply -var-file=prod.tfvars         # ~4 min, 53 ressources
+terraform apply -var-file=prod.tfvars         # ~4 min, 54 objets dans le state
 
 # image applicative : ACR Tasks est refuse sur Azure for Students
 cd ../../../kaaru-api
