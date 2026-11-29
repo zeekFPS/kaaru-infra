@@ -224,8 +224,8 @@ si l'un ne se lit plus. C'est le test qui protège la promesse du produit.
 Students le 28 novembre 2026, état distant verrouillé dans `stkaarutff71238`.
 L'API répond publiquement sur
 `https://ca-kaaru-api.gentlebeach-22001faa.francecentral.azurecontainerapps.io`
-(`/health` renvoie 200, version 1.1.2), l'image
-`acrkaarude5b18.azurecr.io/kaaru-api:1.1.2` est tirée par identité managée, et
+(`/health` renvoie 200, version 1.1.5), l'image
+`acrkaarude5b18.azurecr.io/kaaru-api:1.1.5` est tirée par identité managée, et
 les exécutions du job `job-kaaru-stats` passent au vert toutes les deux minutes.
 Un scan réel de bout en bout a incrémenté les compteurs de la table
 `scanstats`, ce qui valide la chaîne redirection, file, worker, agrégation.
