@@ -64,6 +64,11 @@ destination. Le QR imprimé reste valable puisque seule la cible change.*
 *Le garde-fou en action : un dégradé à 3.7:1 est refusé avant même l'appel
 serveur. Un joli QR qui ne se scanne pas est un QR inutile.*
 
+![Éditeur en production](captures/prod-editeur.png)
+
+*L'éditeur servi par l'infrastructure déployée le 28 novembre 2026, avec les
+liens de recette créés via l'API publique.*
+
 
 ### Options envisagées
 
@@ -218,6 +223,23 @@ Le pipeline applicatif teste le QR par décodage : il installe `libzbar`, génè
 des codes dans chaque forme de module, les décode à taille de capture et échoue
 si l'un ne se lit plus. C'est le test qui protège la promesse du produit.
 
+**Déploiement effectué.** 53 ressources appliquées dans l'abonnement Azure for
+Students le 28 novembre 2026, état distant verrouillé dans `stkaarutff71238`.
+L'API répond publiquement sur
+`https://ca-kaaru-api.gentlebeach-22001faa.francecentral.azurecontainerapps.io`
+(`/health` renvoie 200, version 1.0.2), l'image
+`acrkaarude5b18.azurecr.io/kaaru-api:1.0.2` est tirée par identité managée, et
+les exécutions du job `job-kaaru-stats` passent au vert toutes les deux minutes.
+Un scan réel de bout en bout a incrémenté les compteurs de la table
+`scanstats`, ce qui valide la chaîne redirection, file, worker, agrégation.
+
+**Pas de CD.** L'abonnement Student refuse ACR Tasks
+(`TasksOperationsNotAllowed`), donc `az acr build` est indisponible : l'image
+est construite sur un hôte x86 et poussée dans le registre avec un jeton ACR
+temporaire, puis Terraform crée la révision. Un vrai pipeline CD demanderait un
+fédération OIDC GitHub vers Azure, hors du périmètre facultatif du cahier des
+charges.
+
 **Stratégie de branches.** `main` protégée : pas de push direct, une pull
 request obligatoire, le statut du pipeline exigé avant fusion. Les commits
 suivent une convention lisible (`feat:`, `fix:`, `test:`, `ci:`, `docs:`),
@@ -252,6 +274,7 @@ jeux de droits disjoints :
 | `id-kaaru-worker` | File `scan-events` | Storage Queue Data Message Processor |
 | `id-kaaru-worker` | Key Vault | Key Vault Secrets User |
 | Les deux | ACR | AcrPull |
+| Opérateur (déploiement) | Compte de stockage | Blob, Queue et Table Data Contributor (lecture du plan de données par Terraform) |
 
 L'API ne peut pas écrire les compteurs, le worker ne peut pas modifier un lien,
 ni l'un ni l'autre ne peut lire une clé de compte : elle n'existe pas.
@@ -282,9 +305,11 @@ explicitement, sans quoi la stratégie bloquerait sa propre infrastructure.
 Les trois premières sont des alertes métriques sur le Container App, la
 quatrième surveille la dépense avant qu'elle ne devienne un problème.
 
-**Tableau de bord.** Un dashboard Azure Portal regroupe les métriques du
-Container App et de l'espace Log Analytics, avec un résumé textuel des seuils.
-Les captures seront ajoutées après le déploiement.
+**Tableau de bord.** Un dashboard Azure Portal (`dash-kaaru`) regroupe les
+métriques du Container App et de l'espace Log Analytics, avec un résumé textuel
+des seuils. Capture dans `docs/captures/dashboard.png`.
+
+![Tableau de bord](captures/dashboard.png)
 
 ## 8. Analyse des coûts
 
@@ -314,10 +339,10 @@ calculatrice Azure avant tout engagement.
 
 **Ce qui n'a pas été fait.**
 
-- **Aucun déploiement réel.** L'infrastructure est validée (`terraform
-  validate`), pas appliquée : le `apply` attend l'accord du titulaire de
-  l'abonnement. Les sections 5 et 7 décrivent donc une configuration vérifiée
-  statiquement, pas une infrastructure observée en production.
+- **Une seule région, un seul environnement.** Tout est déployé en
+  `francecentral`, sans environnement `dev` : Azure for Students limite les
+  types de ressources et un second environnement n'apporterait aucune preuve
+  supplémentaire.
 - **Pas de points de terminaison privés.** `snet-data` est réservé et filtré,
   mais le stockage reste joignable depuis le sous-réseau applicatif par service
   endpoint. Un point de terminaison privé avec zone DNS privée serait la suite
@@ -348,6 +373,27 @@ calculatrice Azure avant tout engagement.
    `ModuleNotFoundError` invisible en local, parce que `python -m pytest` ajoute
    le répertoire courant au chemin d'importation et `pytest` non. Corrigé par
    `pythonpath = ["."]` dans la configuration du projet.
+5. *Le plan de données contre le pare-feu.* Les conteneurs blob étaient créés
+   par `azurerm_storage_container`, qui passe par le plan de données. Avec un
+   compte sans clé et un pare-feu en refus par défaut, l'apply échouait en
+   `403 AuthorizationFailure`. Les deux conteneurs sont désormais créés par
+   `azapi`, comme les tables et la file : ARM reste joignable quand le plan de
+   données ne l'est pas. Le provider a aussi besoin de
+   `storage_use_azuread = true`, sans quoi il tente de lire les propriétés du
+   compte avec une clé qui n'existe pas (`KeyBasedAuthenticationNotPermitted`).
+6. *L'image ignorée par Terraform.* Le module portait un `ignore_changes` sur
+   l'image, hérité d'une logique de CD. Sans pipeline qui pousse l'image,
+   l'application restait sur l'image d'amorçage `helloworld` tout en affichant
+   un apply réussi. Supprimé : l'image du tfvars crée la révision.
+7. *Deux variables pour un même nom.* `AZURE_CLIENT_ID` était posée par la
+   liste d'environnement commune puis réécrite pour le worker. Azure accepte le
+   doublon et garde la dernière valeur : le job consommait l'identité de l'API
+   et échouait en 403 sur la file. La variable est maintenant portée par chaque
+   composant, une seule fois.
+8. *HTTPS vu de l'intérieur.* Derrière l'ingress, l'application recevait des
+   requêtes en `http` et construisait donc des liens courts en `http://`, que le
+   QR encodait. Uvicorn ignorait `X-Forwarded-Proto` faute de
+   `--forwarded-allow-ips` : corrigé dans la commande du conteneur.
 
 **Améliorations prioritaires.** Points de terminaison privés et zone DNS
 associée ; jeton d'administration sur les routes d'écriture ; limitation de
@@ -367,17 +413,31 @@ plateforme.
 ```bash
 az login
 git clone https://github.com/zeekFPS/kaaru-infra && cd kaaru-infra
-./scripts/bootstrap-state.sh                  # cree le compte d'etat, ecrit backend.hcl
+./scripts/bootstrap-state.sh                  # compte d'etat + backend.hcl
+# une seule fois : etre Owner ne donne pas les droits data-plane du compte
+az role assignment create \
+  --assignee-object-id "$(az ad signed-in-user show --query id -o tsv)" \
+  --assignee-principal-type User --role "Storage Blob Data Contributor" \
+  --scope "$(az storage account list -g rg-kaaru-tfstate --query '[0].id' -o tsv)"
 cd envs/prod
-terraform init -backend-config=backend.hcl
-terraform apply -var-file=prod.tfvars         # ~3 min
+terraform init -reconfigure -backend-config=backend.hcl
+terraform apply -var-file=prod.tfvars         # ~4 min, 53 ressources
 
-# image applicative
+# image applicative : ACR Tasks est refuse sur Azure for Students
 cd ../../../kaaru-api
-az acr build --registry <acr-name> --image kaaru-api:1.0.0 .
-# puis, dans infra/envs/prod/prod.tfvars : container_image = "<acr>.azurecr.io/kaaru-api:1.0.0"
-terraform apply -var-file=prod.tfvars
+TOKEN=$(az acr login -n <acr> --expose-token --query accessToken -o tsv)
+docker login <acr>.azurecr.io -u 00000000-0000-0000-0000-000000000000 -p "$TOKEN"
+docker build --platform linux/amd64 -t <acr>.azurecr.io/kaaru-api:1.0.2 .
+docker push <acr>.azurecr.io/kaaru-api:1.0.2
+
+# prod.tfvars : app_version et container_image sur 1.0.2, puis
+cd ../../../kaaru-infra/envs/prod && terraform apply -var-file=prod.tfvars
 ```
+
+L'opérateur reçoit aussi `Storage Blob/Queue/Table Data Contributor` sur le
+compte applicatif, sur sa propre identité : Terraform lit les propriétés du
+plan de données à chaque plan, et ces droits ne sont pas inclus dans Owner. Ils
+ne touchent pas les identités de l'application, qui restent disjointes.
 
 **Détruire l'infrastructure**
 

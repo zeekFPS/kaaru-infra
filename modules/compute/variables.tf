@@ -18,6 +18,12 @@ variable "api_identity_principal_id" { type = string }
 variable "worker_identity_id" { type = string }
 variable "worker_identity_client_id" { type = string }
 variable "worker_identity_principal_id" { type = string }
+variable "app_version" {
+  description = "Version applicative exposee par /health et le schema OpenAPI."
+  type        = string
+  default     = "1.0.0"
+}
+
 variable "container_image" { type = string }
 variable "api_min_replicas" {
   type    = number

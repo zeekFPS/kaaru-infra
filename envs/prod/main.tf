@@ -18,6 +18,12 @@ terraform {
 }
 
 provider "azurerm" {
+  # La cle partagee du compte applicatif est desactivee : sans ce reglage, le
+  # provider tente de lire les proprietes blob/file avec la cle et echoue en
+  # KeyBasedAuthenticationNotPermitted. Il doit passer par l'identite de
+  # l'operateur (AAD) pour tout le plan de donnees.
+  storage_use_azuread = true
+
   features {}
 }
 
@@ -104,6 +110,7 @@ module "compute" {
   worker_identity_id           = module.security.worker_identity_id
   worker_identity_client_id    = module.security.worker_identity_client_id
   worker_identity_principal_id = module.security.worker_identity_principal_id
+  app_version                  = var.app_version
   container_image              = var.container_image
   api_min_replicas             = var.api_min_replicas
   api_max_replicas             = var.api_max_replicas
