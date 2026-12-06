@@ -134,23 +134,23 @@ resource "azurerm_consumption_budget_resource_group" "this" {
 }
 
 # --- Tableau de bord --------------------------------------------------------
-# Six tuiles de metriques sur deux lignes de trois, plus un bandeau et un pied
+# Six tuiles de metriques sur deux lignes de trois (grille de 18 unites), plus un bandeau et un pied
 # de page ecrits. Le schema qui rend dans le portail est MonitorChartPart avec
 # les metriques dans settings.content.options.chart ; MetricsChartPart et
 # queryInputs echouent sur isMdmMetricEnabled (verifie le 6 decembre 2026).
 locals {
   dash_cards = [
     { key = "requests", x = 0, y = 2, metric = "Requests", display = "Requetes", agg = 1, title = "Requetes (24 h)", color = "#6366F1" },
-    { key = "latence", x = 2, y = 2, metric = "ResponseTime", display = "Temps de reponse", agg = 4, title = "Temps de reponse moyen (24 h)", color = "#0EA5E9" },
-    { key = "restarts", x = 4, y = 2, metric = "RestartCount", display = "Redemarrages", agg = 1, title = "Redemarrages", color = "#F97316" },
+    { key = "latence", x = 6, y = 2, metric = "ResponseTime", display = "Temps de reponse", agg = 4, title = "Temps de reponse moyen (24 h)", color = "#0EA5E9" },
+    { key = "restarts", x = 12, y = 2, metric = "RestartCount", display = "Redemarrages", agg = 1, title = "Redemarrages", color = "#F97316" },
     { key = "replicas", x = 0, y = 6, metric = "Replicas", display = "Replicas", agg = 4, title = "Replicas actifs", color = "#22C55E" },
-    { key = "cpu", x = 2, y = 6, metric = "CpuPercentage", display = "CPU", agg = 4, title = "CPU (%)", color = "#A855F7" },
-    { key = "memoire", x = 4, y = 6, metric = "MemoryPercentage", display = "Memoire", agg = 4, title = "Memoire (%)", color = "#EC4899" },
+    { key = "cpu", x = 6, y = 6, metric = "CpuPercentage", display = "CPU", agg = 4, title = "CPU (%)", color = "#A855F7" },
+    { key = "memoire", x = 12, y = 6, metric = "MemoryPercentage", display = "Memoire", agg = 4, title = "Memoire (%)", color = "#EC4899" },
   ]
 
   dash_chart_parts = {
     for c in local.dash_cards : c.key => {
-      position = { x = c.x, y = c.y, rowSpan = 4, colSpan = 2 }
+      position = { x = c.x, y = c.y, rowSpan = 4, colSpan = 6 }
       metadata = {
         type   = "Extension/HubsExtension/PartType/MonitorChartPart"
         inputs = [{ name = "options", isOptional = true }, { name = "sharedTimeRange", isOptional = true }]
@@ -184,7 +184,7 @@ locals {
   dash_parts = merge(
     {
       bandeau = {
-        position = { x = 0, y = 0, rowSpan = 2, colSpan = 6 }
+        position = { x = 0, y = 0, rowSpan = 2, colSpan = 18 }
         metadata = {
           type   = "Extension/HubsExtension/PartType/MarkdownPart"
           inputs = []
@@ -200,7 +200,7 @@ locals {
         }
       }
       pied = {
-        position = { x = 0, y = 10, rowSpan = 2, colSpan = 6 }
+        position = { x = 0, y = 10, rowSpan = 2, colSpan = 18 }
         metadata = {
           type   = "Extension/HubsExtension/PartType/MarkdownPart"
           inputs = []
