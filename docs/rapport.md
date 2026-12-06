@@ -221,6 +221,22 @@ Le pipeline applicatif teste le QR par décodage : il installe `libzbar`, génè
 des codes dans chaque forme de module, les décode à taille de capture et échoue
 si l'un ne se lit plus. C'est le test qui protège la promesse du produit.
 
+![Pipeline app-ci](captures/pipeline-app-ci.png)
+
+*`app-ci` sur `kaaru-api` : les 42 tests et le décodage QR au vert, puis la
+construction de l'image et le démarrage réel du conteneur, en 1 min 4 s. Les
+deux jobs sont obligatoires : la branche `main` refuse un merge sans eux.*
+
+![Pipeline infra-ci](captures/pipeline-infra-ci.png)
+
+*`infra-ci` sur `kaaru-infra` : `terraform fmt -check`, `init -backend=false` et
+`validate`, en 16 s. Le job ne détient aucun identifiant Azure : une CI de dépôt
+public ne donne pas accès à l'abonnement, et `validate` ne le demande pas.*
+
+La branche `main` des deux dépôts est protégée depuis le 6 décembre : une revue
+approuvée, les jobs de la CI au vert, et le push direct refusé, y compris
+`--force`.
+
 **Déploiement effectué.** Le state Terraform compte 54 objets
 (`terraform state list`), dont 19 ressources visibles dans le groupe
 `rg-kaaru-prod` : le reste est fait d'affectations de rôle, de paramètres de
@@ -233,7 +249,17 @@ L'API répond publiquement sur
 `acrkaarude5b18.azurecr.io/kaaru-api:1.1.7` est tirée par identité managée, et
 les exécutions du job `job-kaaru-stats` passent au vert toutes les deux minutes.
 Un scan réel de bout en bout a incrémenté les compteurs de la table
-`scanstats`, ce qui valide la chaîne redirection, file, worker, agrégation.
+`scanstats`, ce qui valide la chaîne redirection, file, worker, agrégation. Un
+second scan, le 6 décembre, rend toujours 302 en 0,16 s et un slug inconnu
+rend 404 ; 42 tests passent en local sur la même révision.
+
+Le comptage des scans a d'abord été faux : le 28 novembre, la production a
+compté 14 scans pour une visite, tous horodatés à la même seconde. Le worker
+testait `getattr(message, "delete")` sur un `QueueMessage`, qui n'a pas cette
+méthode, ne supprimait donc jamais rien, et recomptait le même événement à
+chaque passage. Corrigé le 29 novembre (commit `102e037`) : un objet appelable
+encapsule le client de file et supprime le message qu'il vient d'agréger. Le
+détail est en section 9.
 
 **Une seule source pour le dessin du QR.** Le navigateur ne redessine pas le
 code : le formulaire envoie le style à `/api/preview` et affiche le PNG renvoyé.
@@ -335,6 +361,27 @@ quatrième surveille la dépense avant qu'elle ne devienne un problème.
 métriques du Container App et de l'espace Log Analytics, avec un résumé textuel
 des seuils. Il se consulte dans le portail, à la section Tableaux de bord du
 groupe de ressources `rg-kaaru-prod`.
+
+**Vérifié sur l'abonnement, pas seulement dans le code.** Le 6 décembre, les
+ressources de supervision ont été relues avec `az` :
+
+- trois règles d'alerte métriques existent et sont actives
+  (`az monitor metrics alert list -g rg-kaaru-prod`) : `alert-kaaru-5xx`
+  (`Requests`, attribut `statusCodeCategory=5xx`, seuil supérieur à 5, fenêtre
+  de 5 min, sévérité 2), `alert-kaaru-latence` (`ResponseTime` moyen supérieur à
+  2 000 ms sur 5 min, sévérité 3) et `alert-kaaru-redemarrages` (`RestartCount`
+  total supérieur à 3, sévérité 2) ;
+- les trois envoient vers le groupe d'action `ag-kaaru`, abonné à
+  `paulvictor.delerue62@gmail.com` (`az monitor action-group show`) ;
+- le budget suit une enveloppe mensuelle de 15 € depuis le 1er novembre 2026,
+  avec trois seuils (50 % et 80 % réels, 100 % prévu) notifiés à la même
+  adresse (`az consumption budget list`). Le budget n'est pas une alerte de
+  métrique : il se vérifie séparément, ce que fait ce contrôle ;
+- le tableau de bord `dash-kaaru` est bien une ressource du groupe
+  (`az resource list`, type `Microsoft.Portal/dashboards`).
+
+Les captures d'écran du dashboard et de la liste d'alertes sont à joindre depuis
+le portail : la session n'expose pas de rendu image de ces pages.
 
 ## 8. Analyse des coûts
 
