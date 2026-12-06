@@ -322,16 +322,21 @@ jeux de droits disjoints :
 
 | Principal | Portée | Rôle |
 | --- | --- | --- |
-| `id-kaaru-api` | Table `links` | Storage Table Data Contributor |
-| `id-kaaru-api` | Table `scanstats` | Storage Table Data Reader |
-| `id-kaaru-api` | Compte de stockage (blobs) | Storage Blob Data Contributor |
-| `id-kaaru-api` | File `scan-events` | Storage Queue Data Message Sender |
-| `id-kaaru-api` | Key Vault | Key Vault Secrets User |
-| `id-kaaru-worker` | Table `scanstats` | Storage Table Data Contributor |
-| `id-kaaru-worker` | File `scan-events` | Storage Queue Data Message Processor |
-| `id-kaaru-worker` | Key Vault | Key Vault Secrets User |
-| Les deux | ACR | AcrPull |
-| Opérateur (déploiement) | Compte de stockage | Blob, Queue et Table Data Contributor (lecture du plan de données par Terraform) |
+| API | Table `links` | Storage Table Data Contributor |
+| API | Table `scanstats` | Storage Table Data Reader |
+| API | Blobs du compte | Storage Blob Data Contributor |
+| API | File `scan-events` | Storage Queue Data Message Sender |
+| API | Key Vault | Key Vault Secrets User |
+| Worker | Table `scanstats` | Storage Table Data Contributor |
+| Worker | File `scan-events` | Storage Queue Data Message Processor |
+| Worker | Key Vault | Key Vault Secrets User |
+| API et worker | ACR | AcrPull |
+| Opérateur | Compte de stockage | Blob, Queue et Table Data Contributor |
+
+Les deux premières lignes valent pour l'identité `id-kaaru-api`, les trois
+suivantes pour `id-kaaru-worker`. L'opérateur est l'identité de déploiement :
+Terraform lit le plan de données à chaque `plan`, ces droits ne sont pas inclus
+dans le rôle Owner.
 
 L'API ne peut pas écrire les compteurs, le worker ne peut pas modifier un lien,
 ni l'un ni l'autre ne peut lire une clé de compte : elle n'existe pas.
