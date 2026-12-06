@@ -380,10 +380,13 @@ quatrième surveille la dépense avant qu'elle ne devienne un problème.
 sur `ca-kaaru-api` : `Requests > 5`, `ResponseTime > 2000` et `RestartCount > 3`,
 en gravité 2 et 3.*
 
-**Tableau de bord.** Un dashboard Azure Portal (`dash-kaaru`) regroupe les
-métriques du Container App et de l'espace Log Analytics, avec un résumé textuel
-des seuils. Il se consulte dans le portail, à la section Tableaux de bord du
-groupe de ressources `rg-kaaru-prod`.
+**Tableau de bord.** Le dashboard Azure Portal `dash-kaaru` réunit six courbes
+sur deux lignes (requêtes, temps de réponse, redémarrages, réplicas, CPU,
+mémoire) et deux blocs écrits : le contexte de production en tête, la marche à
+suivre quand une alerte tombe en pied. La disposition occupe les six colonnes du
+portail, donc un écran 1920 par 1080 sans zone vide. Sa définition est
+versionnée dans le dépôt (`docs/dashboards/dash-kaaru.json`) et se recharge avec
+le bouton *Charger* du portail.
 
 **Vérifié sur l'abonnement, pas seulement dans le code.** Les trois règles et le
 budget ont été relus avec `az` le 6 décembre : les alertes sont actives, elles
