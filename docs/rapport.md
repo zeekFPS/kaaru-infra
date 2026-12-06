@@ -369,6 +369,12 @@ explicitement, sans quoi la stratégie bloquerait sa propre infrastructure.
 Les trois premières sont des alertes métriques sur le Container App, la
 quatrième surveille la dépense avant qu'elle ne devienne un problème.
 
+![Règles d'alerte dans le portail](captures/alertes-kaaru.jpg)
+
+*Les trois règles telles qu'elles apparaissent dans le portail, toutes activées
+sur `ca-kaaru-api` : `Requests > 5`, `ResponseTime > 2000` et `RestartCount > 3`,
+en gravité 2 et 3.*
+
 **Tableau de bord.** Un dashboard Azure Portal (`dash-kaaru`) regroupe les
 métriques du Container App et de l'espace Log Analytics, avec un résumé textuel
 des seuils. Il se consulte dans le portail, à la section Tableaux de bord du

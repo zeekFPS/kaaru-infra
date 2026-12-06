@@ -174,10 +174,10 @@ resource "azurerm_portal_dashboard" "this" {
               inputs = [{
                 name = "queryInputs"
                 value = {
-                  timespan  = { duration = "PT6H", start = null, end = null }
+                  timespan  = { duration = "PT6H" }
                   id        = var.container_app_id
                   chartType = 0
-                  metrics   = [{ name = "Requests", resourceId = var.container_app_id }]
+                  metrics   = [{ name = "Requests", resourceId = var.container_app_id, namespace = "microsoft.app/containerapps", aggregationType = 1 }]
                 }
               }]
             }
@@ -189,10 +189,10 @@ resource "azurerm_portal_dashboard" "this" {
               inputs = [{
                 name = "queryInputs"
                 value = {
-                  timespan  = { duration = "PT6H", start = null, end = null }
+                  timespan  = { duration = "PT6H" }
                   id        = var.container_app_id
                   chartType = 0
-                  metrics   = [{ name = "ResponseTime", resourceId = var.container_app_id }]
+                  metrics   = [{ name = "ResponseTime", resourceId = var.container_app_id, namespace = "microsoft.app/containerapps", aggregationType = 4 }]
                 }
               }]
             }
