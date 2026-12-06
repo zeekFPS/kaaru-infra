@@ -148,29 +148,53 @@ resource "azurerm_portal_dashboard" "this" {
         order = 0
         parts = {
           "0" = {
-            position = { x = 0, y = 0, w = 12, h = 2 }
+            # Le portail attend rowSpan / colSpan, pas w / h : avec w/h les
+            # tuiles retombent a 0 et s'affichent en carres vides de 20 px.
+            # Le Markdown ne passe pas par "inputs" mais par
+            # metadata.settings.content.settings, sinon le portail affiche son
+            # texte d'exemple.
+            position = { x = 0, y = 0, rowSpan = 2, colSpan = 12 }
             metadata = {
               type = "Extension/HubsExtension/PartType/MarkdownPart"
+              settings = {
+                content = {
+                  settings = {
+                    title    = "Kaaru"
+                    subtitle = "QR codes dynamiques, supervision de la production"
+                    content  = "**Redirections, erreurs, latence et stabilite.**\n\nLes trois alertes couvrent les signaux 5xx, latence et redemarrages. Le budget est plafonne a ${var.monthly_budget_eur} EUR par mois, avec des seuils a 50, 80 et 100 %.\n\nL'application : https://ca-kaaru-api.gentlebeach-22001faa.francecentral.azurecontainerapps.io"
+                  }
+                }
+              }
+            }
+          }
+          "1" = {
+            position = { x = 0, y = 2, rowSpan = 4, colSpan = 6 }
+            metadata = {
+              type = "Extension/Microsoft_Azure_Monitoring/PartType/MetricsChartPart"
               inputs = [{
-                name = "settings"
+                name = "queryInputs"
                 value = {
-                  content = "## Kaaru\nRedirections, erreurs, latence et stabilite. Les alertes couvrent les 4 signaux, le budget est plafonne a ${var.monthly_budget_eur} EUR."
+                  timespan  = { duration = "PT6H", start = null, end = null }
+                  id        = var.container_app_id
+                  chartType = 0
+                  metrics   = [{ name = "Requests", resourceId = var.container_app_id }]
                 }
               }]
             }
           }
-          "1" = {
-            position = { x = 0, y = 2, w = 6, h = 4 }
-            metadata = {
-              type   = "Extension/Microsoft_Azure_Monitoring/PartType/MetricsChartPart"
-              inputs = [{ name = "id", value = var.container_app_id }]
-            }
-          }
           "2" = {
-            position = { x = 6, y = 2, w = 6, h = 4 }
+            position = { x = 6, y = 2, rowSpan = 4, colSpan = 6 }
             metadata = {
-              type   = "Extension/Microsoft_Azure_Monitoring/PartType/MetricsChartPart"
-              inputs = [{ name = "id", value = var.log_analytics_id }]
+              type = "Extension/Microsoft_Azure_Monitoring/PartType/MetricsChartPart"
+              inputs = [{
+                name = "queryInputs"
+                value = {
+                  timespan  = { duration = "PT6H", start = null, end = null }
+                  id        = var.container_app_id
+                  chartType = 0
+                  metrics   = [{ name = "ResponseTime", resourceId = var.container_app_id }]
+                }
+              }]
             }
           }
         }
