@@ -1,0 +1,52 @@
+# infra-ci
+#
+# Modèle de départ pour un dépôt d'infrastructure Terraform.
+# Actions → New workflow → « infra-ci » dans la liste des modèles du dépôt.
+#
+# Aucun secret ici : on initialise sans backend et on valide la configuration.
+# Un `terraform plan` réel demanderait des identifiants Azure, ce qu'une CI de
+# dépôt public ne doit pas contenir.
+#
+# `permissions: contents: read` : ce workflow lit le dépôt et rien d'autre.
+# Le commentaire PR a été retiré : il exigeait `pull-requests: write`, donc
+# des droits d'écriture que ce workflow n'utilise pas.
+
+name: infra-ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  terraform:
+    name: fmt et validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: envs/prod
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Format
+        run: terraform fmt -check -recursive ../..
+
+      # Pas de credentials : initialisation sans backend, puis validation.
+      - name: Init sans backend
+        run: terraform init -backend=false -input=false
+
+      - name: Validate
+        run: terraform validate
