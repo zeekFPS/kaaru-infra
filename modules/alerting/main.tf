@@ -134,70 +134,103 @@ resource "azurerm_consumption_budget_resource_group" "this" {
 }
 
 # --- Tableau de bord --------------------------------------------------------
-# Tuiles de metriques liees au Container App, plus un resume ecrit : un tableau
-# de bord doit repondre en un regard, pas seulement afficher des courbes.
+# Six tuiles de metriques sur deux lignes de trois, plus un bandeau et un pied
+# de page ecrits. Le schema qui rend dans le portail est MonitorChartPart avec
+# les metriques dans settings.content.options.chart ; MetricsChartPart et
+# queryInputs echouent sur isMdmMetricEnabled (verifie le 6 decembre 2026).
+locals {
+  dash_cards = [
+    { key = "requests", x = 0, y = 2, metric = "Requests", display = "Requetes", agg = 1, title = "Requetes (24 h)", color = "#6366F1" },
+    { key = "latence", x = 2, y = 2, metric = "ResponseTime", display = "Temps de reponse", agg = 4, title = "Temps de reponse moyen (24 h)", color = "#0EA5E9" },
+    { key = "restarts", x = 4, y = 2, metric = "RestartCount", display = "Redemarrages", agg = 1, title = "Redemarrages", color = "#F97316" },
+    { key = "replicas", x = 0, y = 6, metric = "Replicas", display = "Replicas", agg = 4, title = "Replicas actifs", color = "#22C55E" },
+    { key = "cpu", x = 2, y = 6, metric = "CpuPercentage", display = "CPU", agg = 4, title = "CPU (%)", color = "#A855F7" },
+    { key = "memoire", x = 4, y = 6, metric = "MemoryPercentage", display = "Memoire", agg = 4, title = "Memoire (%)", color = "#EC4899" },
+  ]
+
+  dash_chart_parts = {
+    for c in local.dash_cards : c.key => {
+      position = { x = c.x, y = c.y, rowSpan = 4, colSpan = 2 }
+      metadata = {
+        type   = "Extension/HubsExtension/PartType/MonitorChartPart"
+        inputs = [{ name = "options", isOptional = true }, { name = "sharedTimeRange", isOptional = true }]
+        settings = {
+          content = {
+            options = {
+              chart = {
+                title     = c.title
+                titleKind = 2
+                metrics = [{
+                  resourceMetadata    = { id = var.container_app_id }
+                  name                = c.metric
+                  aggregationType     = c.agg
+                  namespace           = "microsoft.app/containerapps"
+                  metricVisualization = { displayName = c.display, color = c.color }
+                }]
+                visualization = {
+                  chartType           = 2
+                  disablePinning      = true
+                  legendVisualization = { isVisible = true, position = 2, hideSubtitle = false }
+                  axisVisualization   = { x = { isVisible = true, axisType = 2 }, y = { isVisible = true, axisType = 1 } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  dash_parts = merge(
+    {
+      bandeau = {
+        position = { x = 0, y = 0, rowSpan = 2, colSpan = 6 }
+        metadata = {
+          type   = "Extension/HubsExtension/PartType/MarkdownPart"
+          inputs = []
+          settings = {
+            content = {
+              settings = {
+                title    = "Kaaru : supervision de production"
+                subtitle = "QR codes dynamiques, rg-kaaru-prod, France Central, version 1.1.7"
+                content  = "**Trois alertes actives** : erreurs 5xx, temps de reponse superieur a 2 s, redemarrages repetes. **Budget** : ${var.monthly_budget_eur} EUR par mois, seuils a 50, 80 et 100 %.\n\nApplication : https://ca-kaaru-api.gentlebeach-22001faa.francecentral.azurecontainerapps.io"
+              }
+            }
+          }
+        }
+      }
+      pied = {
+        position = { x = 0, y = 10, rowSpan = 2, colSpan = 6 }
+        metadata = {
+          type   = "Extension/HubsExtension/PartType/MarkdownPart"
+          inputs = []
+          settings = {
+            content = {
+              settings = {
+                title    = "Ou regarder quand une alerte tombe"
+                subtitle = "Reponse a incident, projet Cloud Computing JUNIA ISEN"
+                content  = "**5xx** : ouvrir les journaux du Container App, filtrer sur `statusCodeCategory = 5xx`. **Latence** : comparer `ResponseTime` a la fenetre precedente, la redirection doit rester sous 300 ms. **Redemarrages** : lire la revision active et le dernier evenement de deploiement. **Cout** : l'analyse du cout montre que le registre d'images pese plus que le calcul, qui reste a zero replica au repos."
+              }
+            }
+          }
+        }
+      }
+    },
+    local.dash_chart_parts,
+  )
+}
+
 resource "azurerm_portal_dashboard" "this" {
   name                = "dash-${var.prefix}"
   resource_group_name = var.resource_group_name
   location            = var.location
-  tags                = var.tags
+  tags                = merge(var.tags, { "hidden-title" = "Kaaru : supervision de production" })
 
   dashboard_properties = jsonencode({
     lenses = {
       "0" = {
         order = 0
-        parts = {
-          "0" = {
-            # Le portail attend rowSpan / colSpan, pas w / h : avec w/h les
-            # tuiles retombent a 0 et s'affichent en carres vides de 20 px.
-            # Le Markdown ne passe pas par "inputs" mais par
-            # metadata.settings.content.settings, sinon le portail affiche son
-            # texte d'exemple.
-            position = { x = 0, y = 0, rowSpan = 2, colSpan = 12 }
-            metadata = {
-              type = "Extension/HubsExtension/PartType/MarkdownPart"
-              settings = {
-                content = {
-                  settings = {
-                    title    = "Kaaru"
-                    subtitle = "QR codes dynamiques, supervision de la production"
-                    content  = "**Redirections, erreurs, latence et stabilite.**\n\nLes trois alertes couvrent les signaux 5xx, latence et redemarrages. Le budget est plafonne a ${var.monthly_budget_eur} EUR par mois, avec des seuils a 50, 80 et 100 %.\n\nL'application : https://ca-kaaru-api.gentlebeach-22001faa.francecentral.azurecontainerapps.io"
-                  }
-                }
-              }
-            }
-          }
-          "1" = {
-            position = { x = 0, y = 2, rowSpan = 4, colSpan = 6 }
-            metadata = {
-              type = "Extension/Microsoft_Azure_Monitoring/PartType/MetricsChartPart"
-              inputs = [{
-                name = "queryInputs"
-                value = {
-                  timespan  = { duration = "PT6H" }
-                  id        = var.container_app_id
-                  chartType = 0
-                  metrics   = [{ name = "Requests", resourceId = var.container_app_id, namespace = "microsoft.app/containerapps", aggregationType = 1 }]
-                }
-              }]
-            }
-          }
-          "2" = {
-            position = { x = 6, y = 2, rowSpan = 4, colSpan = 6 }
-            metadata = {
-              type = "Extension/Microsoft_Azure_Monitoring/PartType/MetricsChartPart"
-              inputs = [{
-                name = "queryInputs"
-                value = {
-                  timespan  = { duration = "PT6H" }
-                  id        = var.container_app_id
-                  chartType = 0
-                  metrics   = [{ name = "ResponseTime", resourceId = var.container_app_id, namespace = "microsoft.app/containerapps", aggregationType = 4 }]
-                }
-              }]
-            }
-          }
-        }
+        parts = local.dash_parts
       }
     }
   })

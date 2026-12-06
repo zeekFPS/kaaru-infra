@@ -1,0 +1,452 @@
+{
+ "location": "francecentral",
+ "tags": {
+  "course": "cloud-computing",
+  "environment": "prod",
+  "hidden-title": "Kaaru : supervision de production",
+  "managed_by": "terraform",
+  "owner": "Paul-Victor Delerue",
+  "project": "kaaru"
+ },
+ "properties": {
+  "lenses": [
+   {
+    "order": 0,
+    "parts": [
+     {
+      "metadata": {
+       "inputs": [],
+       "settings": {
+        "content": {
+         "settings": {
+          "content": "**Trois alertes actives** : erreurs 5xx, temps de reponse superieur a 2 s, redemarrages repetes. **Budget** : 15 EUR par mois, seuils a 50, 80 et 100 %.\n\nApplication : https://ca-kaaru-api.gentlebeach-22001faa.francecentral.azurecontainerapps.io",
+          "subtitle": "QR codes dynamiques, rg-kaaru-prod, France Central, version 1.1.7",
+          "title": "Kaaru : supervision de production"
+         }
+        }
+       },
+       "type": "Extension/HubsExtension/PartType/MarkdownPart"
+      },
+      "position": {
+       "colSpan": 6,
+       "rowSpan": 2,
+       "x": 0,
+       "y": 0
+      }
+     },
+     {
+      "metadata": {
+       "inputs": [
+        {
+         "isOptional": true,
+         "name": "options"
+        },
+        {
+         "isOptional": true,
+         "name": "sharedTimeRange"
+        }
+       ],
+       "settings": {
+        "content": {
+         "options": {
+          "chart": {
+           "metrics": [
+            {
+             "aggregationType": 4,
+             "metricVisualization": {
+              "color": "#A855F7",
+              "displayName": "CPU"
+             },
+             "name": "CpuPercentage",
+             "namespace": "microsoft.app/containerapps",
+             "resourceMetadata": {
+              "id": "/subscriptions/aebbea33-3602-49db-8be5-23292b01090d/resourceGroups/rg-kaaru-prod/providers/Microsoft.App/containerApps/ca-kaaru-api",
+              "resourceGroup": "rg-kaaru-prod"
+             }
+            }
+           ],
+           "title": "CPU (%)",
+           "titleKind": 2,
+           "visualization": {
+            "axisVisualization": {
+             "x": {
+              "axisType": 2,
+              "isVisible": true
+             },
+             "y": {
+              "axisType": 1,
+              "isVisible": true
+             }
+            },
+            "chartType": 2,
+            "disablePinning": true,
+            "legendVisualization": {
+             "hideSubtitle": false,
+             "isVisible": true,
+             "position": 2
+            }
+           }
+          }
+         }
+        }
+       },
+       "type": "Extension/HubsExtension/PartType/MonitorChartPart"
+      },
+      "position": {
+       "colSpan": 2,
+       "rowSpan": 4,
+       "x": 2,
+       "y": 6
+      }
+     },
+     {
+      "metadata": {
+       "inputs": [
+        {
+         "isOptional": true,
+         "name": "options"
+        },
+        {
+         "isOptional": true,
+         "name": "sharedTimeRange"
+        }
+       ],
+       "settings": {
+        "content": {
+         "options": {
+          "chart": {
+           "metrics": [
+            {
+             "aggregationType": 4,
+             "metricVisualization": {
+              "color": "#0EA5E9",
+              "displayName": "Temps de reponse"
+             },
+             "name": "ResponseTime",
+             "namespace": "microsoft.app/containerapps",
+             "resourceMetadata": {
+              "id": "/subscriptions/aebbea33-3602-49db-8be5-23292b01090d/resourceGroups/rg-kaaru-prod/providers/Microsoft.App/containerApps/ca-kaaru-api",
+              "resourceGroup": "rg-kaaru-prod"
+             }
+            }
+           ],
+           "title": "Temps de reponse moyen (24 h)",
+           "titleKind": 2,
+           "visualization": {
+            "axisVisualization": {
+             "x": {
+              "axisType": 2,
+              "isVisible": true
+             },
+             "y": {
+              "axisType": 1,
+              "isVisible": true
+             }
+            },
+            "chartType": 2,
+            "disablePinning": true,
+            "legendVisualization": {
+             "hideSubtitle": false,
+             "isVisible": true,
+             "position": 2
+            }
+           }
+          }
+         }
+        }
+       },
+       "type": "Extension/HubsExtension/PartType/MonitorChartPart"
+      },
+      "position": {
+       "colSpan": 2,
+       "rowSpan": 4,
+       "x": 2,
+       "y": 2
+      }
+     },
+     {
+      "metadata": {
+       "inputs": [
+        {
+         "isOptional": true,
+         "name": "options"
+        },
+        {
+         "isOptional": true,
+         "name": "sharedTimeRange"
+        }
+       ],
+       "settings": {
+        "content": {
+         "options": {
+          "chart": {
+           "metrics": [
+            {
+             "aggregationType": 4,
+             "metricVisualization": {
+              "color": "#EC4899",
+              "displayName": "Memoire"
+             },
+             "name": "MemoryPercentage",
+             "namespace": "microsoft.app/containerapps",
+             "resourceMetadata": {
+              "id": "/subscriptions/aebbea33-3602-49db-8be5-23292b01090d/resourceGroups/rg-kaaru-prod/providers/Microsoft.App/containerApps/ca-kaaru-api",
+              "resourceGroup": "rg-kaaru-prod"
+             }
+            }
+           ],
+           "title": "Memoire (%)",
+           "titleKind": 2,
+           "visualization": {
+            "axisVisualization": {
+             "x": {
+              "axisType": 2,
+              "isVisible": true
+             },
+             "y": {
+              "axisType": 1,
+              "isVisible": true
+             }
+            },
+            "chartType": 2,
+            "disablePinning": true,
+            "legendVisualization": {
+             "hideSubtitle": false,
+             "isVisible": true,
+             "position": 2
+            }
+           }
+          }
+         }
+        }
+       },
+       "type": "Extension/HubsExtension/PartType/MonitorChartPart"
+      },
+      "position": {
+       "colSpan": 2,
+       "rowSpan": 4,
+       "x": 4,
+       "y": 6
+      }
+     },
+     {
+      "metadata": {
+       "inputs": [],
+       "settings": {
+        "content": {
+         "settings": {
+          "content": "**5xx** : ouvrir les journaux du Container App, filtrer sur `statusCodeCategory = 5xx`. **Latence** : comparer `ResponseTime` a la fenetre precedente, la redirection doit rester sous 300 ms. **Redemarrages** : lire la revision active et le dernier evenement de deploiement. **Cout** : l'analyse du cout montre que le registre d'images pese plus que le calcul, qui reste a zero replica au repos.",
+          "subtitle": "Reponse a incident, projet Cloud Computing JUNIA ISEN",
+          "title": "Ou regarder quand une alerte tombe"
+         }
+        }
+       },
+       "type": "Extension/HubsExtension/PartType/MarkdownPart"
+      },
+      "position": {
+       "colSpan": 6,
+       "rowSpan": 2,
+       "x": 0,
+       "y": 10
+      }
+     },
+     {
+      "metadata": {
+       "inputs": [
+        {
+         "isOptional": true,
+         "name": "options"
+        },
+        {
+         "isOptional": true,
+         "name": "sharedTimeRange"
+        }
+       ],
+       "settings": {
+        "content": {
+         "options": {
+          "chart": {
+           "metrics": [
+            {
+             "aggregationType": 4,
+             "metricVisualization": {
+              "color": "#22C55E",
+              "displayName": "Replicas"
+             },
+             "name": "Replicas",
+             "namespace": "microsoft.app/containerapps",
+             "resourceMetadata": {
+              "id": "/subscriptions/aebbea33-3602-49db-8be5-23292b01090d/resourceGroups/rg-kaaru-prod/providers/Microsoft.App/containerApps/ca-kaaru-api",
+              "resourceGroup": "rg-kaaru-prod"
+             }
+            }
+           ],
+           "title": "Replicas actifs",
+           "titleKind": 2,
+           "visualization": {
+            "axisVisualization": {
+             "x": {
+              "axisType": 2,
+              "isVisible": true
+             },
+             "y": {
+              "axisType": 1,
+              "isVisible": true
+             }
+            },
+            "chartType": 2,
+            "disablePinning": true,
+            "legendVisualization": {
+             "hideSubtitle": false,
+             "isVisible": true,
+             "position": 2
+            }
+           }
+          }
+         }
+        }
+       },
+       "type": "Extension/HubsExtension/PartType/MonitorChartPart"
+      },
+      "position": {
+       "colSpan": 2,
+       "rowSpan": 4,
+       "x": 0,
+       "y": 6
+      }
+     },
+     {
+      "metadata": {
+       "inputs": [
+        {
+         "isOptional": true,
+         "name": "options"
+        },
+        {
+         "isOptional": true,
+         "name": "sharedTimeRange"
+        }
+       ],
+       "settings": {
+        "content": {
+         "options": {
+          "chart": {
+           "metrics": [
+            {
+             "aggregationType": 1,
+             "metricVisualization": {
+              "color": "#6366F1",
+              "displayName": "Requetes"
+             },
+             "name": "Requests",
+             "namespace": "microsoft.app/containerapps",
+             "resourceMetadata": {
+              "id": "/subscriptions/aebbea33-3602-49db-8be5-23292b01090d/resourceGroups/rg-kaaru-prod/providers/Microsoft.App/containerApps/ca-kaaru-api",
+              "resourceGroup": "rg-kaaru-prod"
+             }
+            }
+           ],
+           "title": "Requetes (24 h)",
+           "titleKind": 2,
+           "visualization": {
+            "axisVisualization": {
+             "x": {
+              "axisType": 2,
+              "isVisible": true
+             },
+             "y": {
+              "axisType": 1,
+              "isVisible": true
+             }
+            },
+            "chartType": 2,
+            "disablePinning": true,
+            "legendVisualization": {
+             "hideSubtitle": false,
+             "isVisible": true,
+             "position": 2
+            }
+           }
+          }
+         }
+        }
+       },
+       "type": "Extension/HubsExtension/PartType/MonitorChartPart"
+      },
+      "position": {
+       "colSpan": 2,
+       "rowSpan": 4,
+       "x": 0,
+       "y": 2
+      }
+     },
+     {
+      "metadata": {
+       "inputs": [
+        {
+         "isOptional": true,
+         "name": "options"
+        },
+        {
+         "isOptional": true,
+         "name": "sharedTimeRange"
+        }
+       ],
+       "settings": {
+        "content": {
+         "options": {
+          "chart": {
+           "metrics": [
+            {
+             "aggregationType": 1,
+             "metricVisualization": {
+              "color": "#F97316",
+              "displayName": "Redemarrages"
+             },
+             "name": "RestartCount",
+             "namespace": "microsoft.app/containerapps",
+             "resourceMetadata": {
+              "id": "/subscriptions/aebbea33-3602-49db-8be5-23292b01090d/resourceGroups/rg-kaaru-prod/providers/Microsoft.App/containerApps/ca-kaaru-api",
+              "resourceGroup": "rg-kaaru-prod"
+             }
+            }
+           ],
+           "title": "Redemarrages",
+           "titleKind": 2,
+           "visualization": {
+            "axisVisualization": {
+             "x": {
+              "axisType": 2,
+              "isVisible": true
+             },
+             "y": {
+              "axisType": 1,
+              "isVisible": true
+             }
+            },
+            "chartType": 2,
+            "disablePinning": true,
+            "legendVisualization": {
+             "hideSubtitle": false,
+             "isVisible": true,
+             "position": 2
+            }
+           }
+          }
+         }
+        }
+       },
+       "type": "Extension/HubsExtension/PartType/MonitorChartPart"
+      },
+      "position": {
+       "colSpan": 2,
+       "rowSpan": 4,
+       "x": 4,
+       "y": 2
+      }
+     }
+    ]
+   }
+  ]
+ }
+}
