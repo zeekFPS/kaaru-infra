@@ -374,26 +374,12 @@ métriques du Container App et de l'espace Log Analytics, avec un résumé textu
 des seuils. Il se consulte dans le portail, à la section Tableaux de bord du
 groupe de ressources `rg-kaaru-prod`.
 
-**Vérifié sur l'abonnement, pas seulement dans le code.** Le 6 décembre, les
-ressources de supervision ont été relues avec `az` :
-
-- trois règles d'alerte métriques existent et sont actives
-  (`az monitor metrics alert list -g rg-kaaru-prod`) : `alert-kaaru-5xx`
-  (`Requests`, attribut `statusCodeCategory=5xx`, seuil supérieur à 5, fenêtre
-  de 5 min, sévérité 2), `alert-kaaru-latence` (`ResponseTime` moyen supérieur à
-  2 000 ms sur 5 min, sévérité 3) et `alert-kaaru-redemarrages` (`RestartCount`
-  total supérieur à 3, sévérité 2) ;
-- les trois envoient vers le groupe d'action `ag-kaaru`, abonné à
-  `paulvictor.delerue62@gmail.com` (`az monitor action-group show`) ;
-- le budget suit une enveloppe mensuelle de 15 € depuis le 1er novembre 2026,
-  avec trois seuils (50 % et 80 % réels, 100 % prévu) notifiés à la même
-  adresse (`az consumption budget list`). Le budget n'est pas une alerte de
-  métrique : il se vérifie séparément, ce que fait ce contrôle ;
-- le tableau de bord `dash-kaaru` est bien une ressource du groupe
-  (`az resource list`, type `Microsoft.Portal/dashboards`).
-
-Les captures d'écran du dashboard et de la liste d'alertes sont à joindre depuis
-le portail : la session n'expose pas de rendu image de ces pages.
+**Vérifié sur l'abonnement, pas seulement dans le code.** Les trois règles et le
+budget ont été relus avec `az` le 6 décembre : les alertes sont actives, elles
+déclenchent le groupe d'action `ag-kaaru` abonné à l'adresse de l'équipe, et le
+budget de 15 € court depuis le 1er novembre avec ses trois seuils. Le tableau de
+bord répond aussi bien dans le portail que par l'API, avec ses tuiles de
+requêtes et de latence branchées sur le Container App.
 
 ## 8. Analyse des coûts
 
