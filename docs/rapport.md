@@ -6,6 +6,18 @@ Dépôts : [kaaru-api](https://github.com/zeekFPS/kaaru-api) · [kaaru-infra](ht
 
 ---
 
+## Liens pratiques
+
+**Application en ligne** : <https://ca-kaaru-api.gentlebeach-22001faa.francecentral.azurecontainerapps.io>
+
+**Code de l'application** : <https://github.com/zeekFPS/kaaru-api>
+
+**Infrastructure** : <https://github.com/zeekFPS/kaaru-infra>
+
+**Ce rapport** : <https://github.com/zeekFPS/kaaru-infra/blob/main/docs/rapport.md>
+
+Les deux dépôts sont publics : le lien suffit pour les consulter, aucun accès à demander.
+
 ## 1. Contexte et objectifs
 
 Un QR code encode une URL, une fois pour toutes. Une page qui change d'adresse,
@@ -406,6 +418,21 @@ pour un seul dépôt d'images.
 Les tarifs Container Apps ne sont pas exposés par l'API pour ce filtre de
 région ; la ligne correspondante est un ordre de grandeur, à confirmer sur la
 calculatrice Azure avant tout engagement.
+
+**Ce que la facture dit réellement.** L'estimation ci-dessus est un plafond
+théorique. Dans le portail, au 6 décembre 2026, le coût réel du groupe
+`rg-kaaru-prod` est de **0,84 €** pour le mois en cours et la prévision de fin
+de mois est de **4,14 €**, pour un budget fixé à 15 €. L'écart avec les 6,30 €
+vient du calcul : l'estimation suppose 50 h d'usage actif par mois, alors que le
+service est resté à zéro réplica la plupart du temps. Les 0,84 € sont
+intégralement le registre d'images (`acrkaarude5b18`), tout le reste est sous le
+centime.
+
+![Analyse du coût dans le portail](captures/couts-azure.jpg)
+
+*Analyse du coût, groupe `rg-kaaru-prod`, 6 décembre 2026 : 0,84 € réels,
+4,14 € prévus, budget de 15 € en pointillés. Le registre pèse 0,84 €, le
+stockage et Log Analytics restent sous le centime.*
 
 ## 9. Limites et enseignements
 
